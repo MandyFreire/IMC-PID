@@ -1,43 +1,43 @@
-Configuração do PLC Siemens para IMC-PID
+# IMC-PID no PID_Compact (S7-1200 / S7-1500)
 
-	Este guia fornece instruções para implementar um controlador IMC-PID em um PLC Siemens usando o TIA Portal. O exemplo foi desenvolvido para os controladores S7-1200/S7-1500.
+[`IMC_PID_Compact.scl`](IMC_PID_Compact.scl) calcula os parâmetros IMC-PID a partir do modelo do processo e grava no
+bloco `PID_Compact` do TIA Portal. Não é um controlador novo: é o PID padrão da Siemens com a sintonia vinda da regra IMC.
 
-Passos para Implementação
+> Código de exemplo, **não testado em CLP físico**. Valide no PLCSIM antes de usar em qualquer processo real.
 
-	1. Criar um Novo Projeto no TIA Portal
-	Abra o TIA Portal e crie um novo projeto.
-	Selecione o controlador apropriado (S7-1200 ou S7-1500) e configure a rede.
-	2. Configurar Bloco PID
-	No navegador de projeto, adicione um novo bloco de organização (OB) ou bloco funcional (FB).
-	Insira o código SCL do controlador IMC-PID fornecido em IMC_PID_Siemens.st.
-	3. Definir Parâmetros
-	Utilize a biblioteca de blocos para inserir um bloco PID (exemplo: PIDCompact).
-	Configure os parâmetros Kp, Ti, Td de acordo com o código.
-	4. Configurar Entradas e Saídas
-	Certifique-se de que as variáveis PV_IN (Process Variable Input) e SP_INT (Set Point Input) estejam conectadas aos sinalizadores de entrada e saída desejados.
-	Defina os limites de controle QM (saída máxima) e QN (saída mínima).
-	5. Simulação e Validação
-	Utilize a funcionalidade de simulação do TIA Portal para testar e validar a configuração antes da implementação no hardware real.
-	Ajuste os parâmetros conforme necessário para otimizar o desempenho no ambiente simulado.
- 
-Considerações de Segurança
+## Passo a passo
 
-	Sempre realize testes em um ambiente simulado antes de aplicar no ambiente de produção.
-	Certifique-se de que todas as normas de segurança relevantes sejam seguidas durante a implementação.
- 
-Recursos Adicionais
+1. **Identifique o processo.** Com a malha em manual, dê um degrau na saída e meça a resposta da PV.
+   Tire dela o ganho `K` (variação da PV ÷ variação da saída, em %), a constante de tempo `τ` e o tempo morto `θ`.
+2. **Crie o PID_Compact.** No TIA Portal, adicione um OB de interrupção cíclica (ex.: OB30) e insira o
+   `PID_Compact` (Technology → PID Control). Configure escala da PV, limites de saída e sentido de ação no editor.
+3. **Cole o código.** Copie o conteúdo de `IMC_PID_Compact.scl` no mesmo OB e crie as variáveis locais/estáticas:
 
-	Consulte a documentação oficial da Siemens para obter instruções detalhadas sobre o uso de blocos PID no TIA Portal.
-	Instruções de Uso
+   | Variável | Tipo | Uso |
+   |---|---|---|
+   | `K`, `Tau`, `Theta`, `Lambda` | Real | modelo do processo e ajuste desejado |
+   | `Kc`, `Ti`, `Td` | Real | parâmetros calculados |
+   | `AplicarSintonia` | Bool | comando para gravar os parâmetros uma vez |
+   | `Setpoint`, `PV`, `Saida` | Real | ligação com o processo |
 
-Código SCL:
+4. **Aplique a sintonia** com o controlador em modo inativo ou manual: ponha `AplicarSintonia := TRUE`.
+5. **Confira no editor de comissionamento** que Gain, Ti e Td são os esperados e teste no PLCSIM.
+6. **Ajuste só o λ.** Resposta lenta demais: diminua λ. Oscilando ou sensível a ruído: aumente λ.
 
-	IMC_PID_Siemens.st: Contém o exemplo de configuração do controlador IMC-PID que deve ser integrado ao TIA Portal.
+## Como os parâmetros batem com a simulação em Python
 
-Arquivo README.md:
+| Simulação (`imcpid/controller.py`) | PID_Compact |
+|---|---|
+| `Kc` | `Retain.CtrlParams.Gain` |
+| `Ti` [s] | `Retain.CtrlParams.Ti` [s] |
+| `Td` [s] | `Retain.CtrlParams.Td` [s] |
+| filtro da derivada `Td/N`, N = 10 | `Retain.CtrlParams.TdFiltRatio = 0.1` |
+| derivada sobre a PV | `Retain.CtrlParams.DWeighting = 0.0` |
+| proporcional sobre o erro | `Retain.CtrlParams.PWeighting = 1.0` |
 
-	Fornece um guia passo a passo para configurar o PLC Siemens, definir parâmetros, simular e validar a implementação.
+O `PID_Compact` tem detalhes próprios (anti-windup, tempo de amostragem, escala). Por isso, a resposta no CLP fica próxima
+da simulação, mas não idêntica.
 
-Precauções:
+## Referência
 
-	Garantir que todas as configurações sejam testadas em ambiente simulado para evitar impactos em operações ao vivo.
+Siemens, *SIMATIC S7-1200, S7-1500 PID control*, manual de funções (TIA Portal), capítulo "Using PID_Compact".

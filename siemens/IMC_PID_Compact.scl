@@ -1,0 +1,43 @@
+// ---------------------------------------------------------------------------
+// IMC-PID em S7-1200 / S7-1500 com PID_Compact (TIA Portal, SCL)
+//
+// Calcula Kc, Ti e Td pela regra IMC-PID (Rivera, Morari e Skogestad, 1986)
+// a partir do modelo FOPDT do processo e grava nos parâmetros do PID_Compact.
+//
+// Onde colocar: chamar este trecho no mesmo OB de interrupção cíclica do
+// PID_Compact (ex.: OB30), ou num FC chamado a partir dele.
+// Instância usada no exemplo: "PID_Compact_1". Troque pelo nome da sua.
+//
+// IMPORTANTE
+// - Código de exemplo, não testado em CLP físico. Valide no PLCSIM antes.
+// - Grave os parâmetros com o controlador em modo inativo ou manual e confira
+//   o resultado no editor de comissionamento.
+// - Unidades: K em (unidade da PV) por (% de saída); tau, theta e lambda em s.
+// ---------------------------------------------------------------------------
+
+// Modelo do processo (do ensaio em degrau) e ajuste desejado
+#K      := 2.5;     // ganho do processo
+#Tau    := 50.0;    // constante de tempo [s]
+#Theta  := 10.0;    // tempo morto [s]
+#Lambda := 10.0;    // constante de tempo de malha fechada [s]; ponto de partida: = Theta
+
+IF #AplicarSintonia THEN
+    // Regra IMC-PID para FOPDT (aproximação de Padé de 1a ordem)
+    #Kc := (2.0 * #Tau + #Theta) / (#K * (2.0 * #Lambda + #Theta));
+    #Ti := #Tau + #Theta / 2.0;
+    #Td := (#Tau * #Theta) / (2.0 * #Tau + #Theta);
+
+    "PID_Compact_1".Retain.CtrlParams.Gain        := #Kc;
+    "PID_Compact_1".Retain.CtrlParams.Ti          := #Ti;    // s
+    "PID_Compact_1".Retain.CtrlParams.Td          := #Td;    // s
+    "PID_Compact_1".Retain.CtrlParams.TdFiltRatio := 0.1;    // filtro da derivada = Td/10
+    "PID_Compact_1".Retain.CtrlParams.PWeighting  := 1.0;    // proporcional sobre o erro
+    "PID_Compact_1".Retain.CtrlParams.DWeighting  := 0.0;    // derivada só sobre a PV (sem chute no setpoint)
+
+    #AplicarSintonia := FALSE;
+END_IF;
+
+// Chamada do controlador
+"PID_Compact_1"(Setpoint := #Setpoint,
+                Input    := #PV,          // valor de processo já em unidade de engenharia
+                Output   => #Saida);      // 0 a 100 %

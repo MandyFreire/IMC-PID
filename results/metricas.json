@@ -1,0 +1,72 @@
+{
+ "parametros": {
+  "Ziegler-Nichols": {
+   "Kc": 2.4,
+   "Ti": 20.0,
+   "Td": 5.0,
+   "nome": "Ziegler-Nichols"
+  },
+  "IMC-PID (λ=10 s)": {
+   "Kc": 1.4666666666666666,
+   "Ti": 55.0,
+   "Td": 4.545454545454546,
+   "nome": "IMC-PID (λ=10 s)"
+  }
+ },
+ "cenarios": {
+  "nominal": {
+   "Ziegler-Nichols": {
+    "sobressinal [%]": 65.16309484324228,
+    "acomodação ±2 % [s]": 98.9,
+    "IAE setpoint": 26.917570369749484,
+    "desvio máx. na carga": 0.09604350399921358,
+    "IAE carga": 1.9979060003545375,
+    "variação total de u": 14.642812591465471
+   },
+   "IMC-PID (λ=10 s)": {
+    "sobressinal [%]": 3.83273800022379,
+    "acomodação ±2 % [s]": 102.0,
+    "IAE setpoint": 20.25062293824053,
+    "desvio máx. na carga": 0.10639793249116791,
+    "IAE carga": 7.185774903410501,
+    "variação total de u": 3.7007895126480497
+   }
+  },
+  "processo real diferente do modelo (K +20 %, θ +30 %)": {
+   "Ziegler-Nichols": {
+    "sobressinal [%]": 205.63058548924604,
+    "acomodação ±2 % [s]": NaN,
+    "IAE setpoint": 194.56453590362054,
+    "desvio máx. na carga": 3.561670076365076,
+    "IAE carga": 358.4330781032659,
+    "variação total de u": 264.3986156248362
+   },
+   "IMC-PID (λ=10 s)": {
+    "sobressinal [%]": 33.41940531694696,
+    "acomodação ±2 % [s]": 117.30000000000001,
+    "IAE setpoint": 26.410999888675395,
+    "desvio máx. na carga": 0.14785204126233875,
+    "IAE carga": 7.228354053304321,
+    "variação total de u": 5.894214993849519
+   }
+  },
+  "ruído de medição (σ = 1 % do degrau)": {
+   "Ziegler-Nichols": {
+    "sobressinal [%]": 65.2450234878482,
+    "acomodação ±2 % [s]": 98.30000000000001,
+    "IAE setpoint": 26.922496029004453,
+    "desvio máx. na carga": 0.10106043827401268,
+    "IAE carga": 2.266280672762633,
+    "variação total de u": 1096.3749658435238
+   },
+   "IMC-PID (λ=10 s)": {
+    "sobressinal [%]": 4.0166933658103865,
+    "acomodação ±2 % [s]": 108.60000000000001,
+    "IAE setpoint": 20.253481499965176,
+    "desvio máx. na carga": 0.1085003740191276,
+    "IAE carga": 7.192495979274712,
+    "variação total de u": 662.9651007332529
+   }
+  }
+ }
+}
