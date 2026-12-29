@@ -1,5 +1,7 @@
 # IMC-PID: sintonia de PID para processos com tempo morto
 
+**Primeira vez por aqui?** Comece pelo [COMECE_AQUI.md](COMECE_AQUI.md). Em 10 minutos, só com Python, você compara duas sintonias de PID no seu computador.
+
 [![testes](https://github.com/MandyFreire/IMC-PID/actions/workflows/testes.yml/badge.svg)](https://github.com/MandyFreire/IMC-PID/actions/workflows/testes.yml)
 
 Comparação reprodutível entre duas formas de sintonizar o mesmo PID num processo de primeira ordem com tempo morto
